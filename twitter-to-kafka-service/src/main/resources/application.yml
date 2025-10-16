@@ -16,4 +16,4 @@ spring:
 
 jasypt:
   encryptor:
-    password: ${S}
+    password: Demo_Pwd!2020

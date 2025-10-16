@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: twitter-to-elastic-service
+  profiles:
+    active: twitter_to_elastic
+  config:
+    import: "configserver:"
+  cloud:
+    config:
+      name: config-client
+      uri: http://config-server:8888
+      username: username
+      password: password

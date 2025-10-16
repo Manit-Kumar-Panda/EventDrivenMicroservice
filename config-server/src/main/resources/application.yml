@@ -12,8 +12,8 @@ spring:
           uri: https://github.com/Manit-Kumar-Panda/spring-cloud-config-server-repository.git
           default-label: master
           username: Manit-Kumar-Panda
-          password: ENC(TIKMWIKcMrmjRmPP73q6diKeyJdzb+ie17xQiRfFZoDM9cwdmb/WkkKPCQJgik7Ex9Z9ZZHetGx4xD1dLLsCcms+VE8074VcJW14ncCW7m0=)
-          clone-on-start: true
+          password: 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
+          clone-on-start: false
     fail-fast: true
   security:
     user:
@@ -28,4 +28,4 @@ logging:
 
 jasypt:
   encryptor:
-    password: ${S}
+    password: Demo_Pwd!2020

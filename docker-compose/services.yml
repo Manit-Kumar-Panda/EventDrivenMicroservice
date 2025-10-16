@@ -20,7 +20,7 @@ services:
       - "TWITTER-TO-KAFKA-SERVICE_ENABLE-MOCK-TWEETS=true"
       - "SPRING_CLOUD_CONFIG_URI=http://config-server:8888"
       - "S=${S}"
-      - "CONFIG_PASSWORD=${CONFIG_PASSWORD}"
+      - "CONFIG_PASSWORD=password"
     networks:
       - ${GLOBAL_NETWORK:-services}
   config-server:
