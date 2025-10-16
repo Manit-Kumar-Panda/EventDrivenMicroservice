@@ -12,7 +12,7 @@ spring:
           uri: https://github.com/Manit-Kumar-Panda/spring-cloud-config-server-repository.git
           default-label: master
           username: Manit-Kumar-Panda
-          password: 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
+          password: xyz
           clone-on-start: false
     fail-fast: true
   security:
