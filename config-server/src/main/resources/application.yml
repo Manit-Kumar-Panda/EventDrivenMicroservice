@@ -25,7 +25,3 @@ logging:
     ROOT: INFO
     org.springframework.cloud.config: DEBUG
     com.ulisesbocchio.jasyptspringboot: DEBUG
-
-jasypt:
-  encryptor:
-    password: Demo_Pwd!2020
