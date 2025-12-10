@@ -1,0 +1,230 @@
+version: '3.7'
+services:
+  elastic-1:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-latest}
+    hostname: elastic-1
+    environment:
+      - node.name=elastic-1
+      - cluster.name=es-twitter-cluster
+      - discovery.seed_hosts=elastic-2,elastic-3
+      - cluster.initial_master_nodes=elastic-1,elastic-2,elastic-3
+      - bootstrap.memory_lock=true
+#      - bootstrap.system_call_filter=false
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - network.host=0.0.0.0
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - data01:/usr/share/elasticsearch/data
+    ports:
+      - 9200:9200
+    networks:
+      - ${GLOBAL_NETWORK:-elastic}
+  elastic-2:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION}
+    environment:
+      - node.name=elastic-2
+      - cluster.name=es-twitter-cluster
+      - discovery.seed_hosts=elastic-1,elastic-3
+      - cluster.initial_master_nodes=elastic-1,elastic-2,elastic-3
+      - bootstrap.memory_lock=true
+#      - bootstrap.system_call_filter=false
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - network.host=0.0.0.0
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - data02:/usr/share/elasticsearch/data
+    networks:
+      - ${GLOBAL_NETWORK:-elastic}
+  elastic-3:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION}
+    environment:
+      - node.name=elastic-3
+      - cluster.name=es-twitter-cluster
+      - discovery.seed_hosts=elastic-1,elastic-2
+      - cluster.initial_master_nodes=elastic-1,elastic-2,elastic-3
+      - bootstrap.memory_lock=true
+#      - bootstrap.system_call_filter=false
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - network.host=0.0.0.0
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - data03:/usr/share/elasticsearch/data
+    networks:
+      - ${GLOBAL_NETWORK:-elastic}
+
+volumes:
+  data01:
+    driver: local
+  data02:
+    driver: local
+  data03:
+    driver: local
+
+
+#🧩 Overview
+#
+#You’re creating a 3-node Elasticsearch cluster (elastic-1, elastic-2, elastic-3) using Docker Compose version 3.7.
+#Each container runs an Elasticsearch node, and together they form a single cluster named es-twitter-cluster.
+#
+#⚙️ Key parts
+#🖥️ Services (3 Elasticsearch nodes)
+#
+#Each of these (elastic-1, elastic-2, elastic-3) runs the same Elasticsearch image, just with different node names.
+#
+#Common settings:
+#
+#node.name → gives each node a unique identity in the cluster.
+#
+#cluster.name → ensures all nodes join the same cluster.
+#
+#discovery.seed_hosts → tells each node where to find the others.
+#
+#cluster.initial_master_nodes → initial list of eligible master nodes (needed only for the first cluster startup).
+#
+#bootstrap.memory_lock=true + ulimits.memlock → prevents Elasticsearch from swapping memory to disk (improves performance).
+#
+#ES_JAVA_OPTS=-Xms512m -Xmx512m → allocates 512 MB heap memory for each node.
+#
+#Each node mounts its own data volume (data01, data02, data03) so their indexes persist locally.
+#
+#All nodes connect to the same Docker network (elastic by default).
+#
+#🌐 ports
+#
+#Only elastic-1 exposes port 9200 → this is the HTTP API endpoint you’ll query (e.g., http://localhost:9200).
+#
+#💾 volumes
+#
+#data01, data02, data03 → store the Elasticsearch data files for each node persistently using Docker’s local volume driver.
+#
+#🌍 networks
+#
+#All nodes join the same network ${GLOBAL_NETWORK:-elastic}
+#→ ${GLOBAL_NETWORK} is an environment variable (defaults to elastic).
+#
+#🚀 What happens when you run it
+#
+#Docker starts 3 containers.
+#
+#Each node starts Elasticsearch with its config.
+#
+#They discover each other via discovery.seed_hosts.
+#
+#The 3 nodes form a single healthy cluster named es-twitter-cluster.
+#
+#You can access Elasticsearch at http://localhost:9200
+#.
+#
+#✅ Purpose
+#
+#This setup simulates a production-like multi-node Elasticsearch cluster on your local machine — useful for:
+#
+#Testing sharding/replication,
+#
+#Practicing scaling or failover,
+#
+#Understanding cluster behavior.
+
+
+
+
+
+
+
+
+
+#bootstrap.memory_lock=true + ulimits.memlock → prevents Elasticsearch from swapping memory to disk (improves performance).
+
+#Perfect — this is one of those subtle but very important performance settings in Elasticsearch and other JVM-based systems.
+#Let’s unpack it clearly 👇
+#
+#🧠 The Problem — Memory Swapping
+#
+#By default, your operating system (Linux, macOS, etc.) can swap portions of memory (RAM) to disk when it thinks physical memory is getting full.
+#
+#That’s fine for most apps, but for Elasticsearch (and other JVM-heavy systems like Kafka), this is bad because:
+#
+#Elasticsearch (Lucene) keeps frequently accessed data (like index segments, caches, and field data) in RAM for speed.
+#
+#If the OS decides to swap part of that memory out to disk →
+#🔻 access slows down hundreds of times
+#🔻 garbage collection pauses increase
+#🔻 nodes might appear unresponsive or even drop out of the cluster.
+#
+#This situation is called “memory swapping”, and it kills search and indexing performance.
+#
+#⚙️ The Fix — Lock memory into RAM
+#
+#To prevent the OS from swapping Elasticsearch’s memory out, we “lock” it in physical RAM.
+#
+#Step 1:
+#
+#bootstrap.memory_lock=true
+#
+#➡️ Tells Elasticsearch:
+#
+#“Try to lock your JVM heap into physical memory at startup.”
+#
+#This uses the mlockall() (on Linux) system call under the hood, which prevents the process’s memory from being paged (swapped).
+#
+#Step 2:
+#ulimits:
+#  memlock:
+#    soft: -1
+#    hard: -1
+#
+#
+#➡️ Tells Docker (and the host OS):
+#
+#“Allow this container to lock as much memory as it needs (no limit).”
+#
+#Without this, Elasticsearch would try to lock memory but the OS would reject it due to low ulimit settings — leading to startup warnings like:
+#
+#bootstrap checks failed
+#memory locking requested for elasticsearch process but memory is not locked
+#
+#🧩 How these work together
+#Setting	Role	Explanation
+#bootstrap.memory_lock=true	Inside Elasticsearch	Requests the OS to lock JVM heap into RAM
+#ulimits.memlock: -1	Docker/Host	Grants permission to lock unlimited memory
+#Result	✅ No swapping	JVM heap stays fully in RAM, improving performance & stability
+#⚡ Why this matters for performance
+#
+#Locking memory:
+#
+#Prevents major GC delays (GC doesn’t get blocked waiting for swapped pages).
+#
+#Keeps search latency predictable.
+#
+#Ensures cluster stability — especially under load or when Linux is under memory pressure.
+#
+#🧠 Tip
+#
+#You can verify it’s working by checking in Elasticsearch logs:
+#
+#memory_lock: true
+#mlockall successfully locked all memory
+#
+#
+#If it fails, Elasticsearch will warn:
+#
+#memory locking requested but memory is not locked
+#
+#✅ In short:
+#
+#bootstrap.memory_lock=true + ulimits.memlock: -1
+#ensures Elasticsearch’s heap memory stays fully in RAM —
+#preventing OS-level swapping, which otherwise causes unpredictable slowdowns and GC stalls.
+

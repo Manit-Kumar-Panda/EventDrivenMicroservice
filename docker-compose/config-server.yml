@@ -1,0 +1,12 @@
+services:
+  config-server:
+    image: config.server:${SERVICE_VERSION:-latest}
+    ports:
+      - "8888:8888"
+    volumes:
+      - "./docker-logs:/workspace/config-server/logs"
+    environment:
+      - "JAVA_OPTS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006 -Xms128m -Xmx256m"
+      - "S=${S}"
+    networks:
+      - ${GLOBAL_NETWORK:-services}

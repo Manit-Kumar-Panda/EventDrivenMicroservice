@@ -52,7 +52,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <image>
-                        <name>${project.groupId}/config.server:${project.version}</name>
+                        <name>config.server:${project.version}</name>
                         <builder>paketobuildpacks/builder:base</builder>
                     </image>
                 </configuration>

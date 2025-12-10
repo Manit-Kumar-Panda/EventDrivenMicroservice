@@ -56,6 +56,22 @@
             <artifactId>kafka-consumer</artifactId>
         </dependency>
 
+
+        <dependency>
+            <groupId>com.microservices.demo</groupId>
+            <artifactId>elastic-model</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.microservices.demo</groupId>
+            <artifactId>elastic-config</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.microservices.demo</groupId>
+            <artifactId>elastic-index-client</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -63,20 +79,24 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-<!--                <configuration>-->
-<!--                    <image>-->
-<!--                        <name>${project.groupId}/twitter.to.kafka.service:${project.version}</name>-->
-<!--                        <builder>paketobuildpacks/builder:base</builder>-->
-<!--                    </image>-->
-<!--                </configuration>-->
-<!--                <executions>-->
-<!--                    <execution>-->
-<!--                        <phase>install</phase>-->
-<!--                        <goals>-->
-<!--                            <goal>build-image</goal>-->
-<!--                        </goals>-->
-<!--                    </execution>-->
-<!--                </executions>-->
+                <configuration>
+                    <image>
+                        <name>kafka.to.elastic.service:${project.version}</name>
+                        <!-- Force amd64 platform -->
+                        <builder>paketobuildpacks/builder:base</builder>
+                        <env>
+                            <BP_PLATFORM>linux/amd64</BP_PLATFORM>
+                        </env>
+                    </image>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>install</phase>
+                        <goals>
+                            <goal>build-image</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
